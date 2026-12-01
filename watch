@@ -1,5 +1,5 @@
 #!/bin/bash
-curr_year=$(date -j +%Y)
+curr_year=$(date +%Y)
 year=${1-$curr_year}
 
 latest=$(cd $year && ls -d * | sort -t '-' -k2,2n | tail -n 1)
@@ -7,9 +7,16 @@ day=${2-$latest}
 watch_dir="$year/$day"
 last_modified=0
 
+# modification time in epoch seconds: GNU stat (Linux) or BSD stat (macOS).
+if stat -c %Y . >/dev/null 2>&1; then
+    mtime=(stat -c %Y)
+else
+    mtime=(stat -f %m)
+fi
+
 while true; do
-    a=$(find "$watch_dir" -type f -exec stat -f "%m" {} + | sort -nr | head -n1)
-    b=$(find "utils" -type f -exec stat -f "%m" {} + | sort -nr | head -n1)
+    a=$(find "$watch_dir" -type f -exec "${mtime[@]}" {} + | sort -nr | head -n1)
+    b=$(find "utils" -type f -exec "${mtime[@]}" {} + | sort -nr | head -n1)
     new_modified=$(($a + $b))
 
     if [ "$new_modified" -ne "$last_modified" ]; then

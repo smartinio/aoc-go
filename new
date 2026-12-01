@@ -1,6 +1,6 @@
 #!/bin/bash
 
-curr_year=$(date -j +%Y)
+curr_year=$(date +%Y)
 year=${1-$curr_year}
 
 mkdir -p $year/00
